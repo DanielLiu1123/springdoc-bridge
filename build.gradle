@@ -8,20 +8,6 @@ plugins {
     id "io.github.danielliu1123.deployer" version "${deployerVersion}"
 }
 
-apply plugin: "io.spring.dependency-management"
-
-repositories {
-    mavenCentral()
-}
-
-dependencyManagement {
-    imports {
-        mavenBom SpringBootPlugin.BOM_COORDINATES
-    }
-}
-
-ext.protobufVersion = dependencyManagement.importedProperties["protobuf-java.version"]
-
 deploy {
     dirs = subprojects.stream()
             .map(e -> e.layout.buildDirectory.dir("repo").get().getAsFile())
@@ -34,8 +20,14 @@ deploy {
 
 //allprojects { // uncomment this if you want to get IDE support, only for debugging purpose!
 subprojects {
-    apply plugin: "java"
     apply plugin: "java-library"
+    apply plugin: "io.spring.dependency-management"
+
+    dependencyManagement {
+        imports {
+            mavenBom SpringBootPlugin.BOM_COORDINATES
+        }
+    }
 
     javadoc {
         // Suppress warnings about missing Javadoc comments
@@ -45,8 +37,7 @@ subprojects {
     configurations {
         optional
         compileOnly.extendsFrom optional
-        provided
-        compileOnly.extendsFrom provided
+        testImplementation.extendsFrom optional
     }
 
     repositories {
@@ -64,13 +55,14 @@ subprojects {
     }
 
     dependencies {
-        compileOnly("org.projectlombok:lombok:+")
-        annotationProcessor("org.projectlombok:lombok:+")
-        testCompileOnly("org.projectlombok:lombok:+")
-        testAnnotationProcessor("org.projectlombok:lombok:+")
+        compileOnly("org.projectlombok:lombok")
+        annotationProcessor("org.projectlombok:lombok")
+        testCompileOnly("org.projectlombok:lombok")
+        testAnnotationProcessor("org.projectlombok:lombok")
         compileOnly("com.github.spotbugs:spotbugs-annotations:${spotbugsAnnotationsVersion}")
+        testImplementation("org.springframework.boot:spring-boot-starter-test")
         // https://docs.gradle.org/current/userguide/upgrading_version_8.html#test_framework_implementation_dependencies
-        testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitLauncherVersion}")
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
 
     test {
@@ -87,14 +79,9 @@ subprojects {
             trimTrailingWhitespace()
             endWithNewline()
             palantirJavaFormat()
+            forbidWildcardImports()
 
             targetExclude "**/generated/**"
-
-            custom("Refuse wildcard imports", {
-                if (it =~ /\nimport .*\*;/) {
-                    throw new IllegalStateException("Do not use wildcard imports, 'spotlessApply' cannot resolve this issue, please fix it manually.")
-                }
-            } as Closure<String>)
         }
     }
 

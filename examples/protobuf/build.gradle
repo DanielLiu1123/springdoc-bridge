@@ -4,10 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
+    implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocsVersion}")
     implementation(project(":springdoc-bridge-protobuf"))
-
-    // Test dependencies
-    testImplementation("org.springframework.boot:spring-boot-starter-test:${springBootVersion}")
 }
