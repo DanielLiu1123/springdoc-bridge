@@ -1,6 +1,5 @@
 plugins {
     id "org.springframework.boot"
-    id "com.google.protobuf"
 }
 
 dependencies {
@@ -8,3 +7,5 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocsVersion}")
     implementation(project(":springdoc-bridge-protobuf"))
 }
+
+apply from: "${rootDir}/gradle/protobuf.gradle"
