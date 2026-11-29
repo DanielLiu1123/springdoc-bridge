@@ -1,12 +1,6 @@
 apply plugin: "maven-publish"
 apply plugin: "signing"
 
-dependencyManagement {
-    generatedPomCustomization {
-        enabled = false
-    }
-}
-
 java {
     withSourcesJar()
     withJavadocJar()
