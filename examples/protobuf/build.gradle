@@ -10,3 +10,40 @@ dependencies {
 }
 
 apply from: "${rootDir}/gradle/protobuf.gradle"
+
+// Run the same compiled application and bridge JARs on the 1.0.1 consumer's runtime.
+configurations {
+    springBoot40TestRuntimeClasspath {
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+        }
+    }
+}
+
+dependencyManagement {
+    springBoot40TestRuntimeClasspath {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:4.0.6"
+        }
+    }
+}
+
+dependencies {
+    springBoot40TestRuntimeClasspath(project(":springdoc-bridge-protobuf"))
+    springBoot40TestRuntimeClasspath("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3")
+    springBoot40TestRuntimeClasspath("org.springframework.boot:spring-boot-starter-web")
+    springBoot40TestRuntimeClasspath("org.springframework.boot:spring-boot-starter-test")
+    springBoot40TestRuntimeClasspath("org.junit.platform:junit-platform-launcher")
+}
+
+def springBoot40Test = tasks.register("springBoot40Test", Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = files(sourceSets.test.output, sourceSets.main.output, configurations.springBoot40TestRuntimeClasspath)
+}
+
+tasks.named("check") {
+    dependsOn springBoot40Test
+}

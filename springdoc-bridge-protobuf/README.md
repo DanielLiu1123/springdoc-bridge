@@ -15,6 +15,11 @@ using protobuf messages and enums.
 - Works out-of-the-box with Spring Boot auto-configuration
 - Compliant with official [Protobuf JSON Mapping](https://protobuf.dev/programming-guides/json/) specification
 
+## Compatibility
+
+Bridge 1.1 supports Spring Boot 4.0.x with springdoc 3.0.3 and Spring Boot 4.2.x with springdoc 3.2.1.
+Applications on the 1.0.1 dependency stack can upgrade the bridge alone. It uses the Jackson mapper supplied by springdoc automatically.
+
 ## Installation
 
 ### Maven

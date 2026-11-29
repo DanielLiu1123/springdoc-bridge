@@ -321,6 +321,14 @@ class ProtobufAppIT {
         }
 
         @Test
+        void listOfProtobufMessagesRetainsItemSchema() {
+            JsonNode users =
+                    getApiDocs().at("/components/schemas/example.UserController.CollectionWrapper/properties/users");
+            assertThat(users.path("type").asString()).isEqualTo("array");
+            assertThat(users.at("/items/$ref").asString()).isEqualTo("#/components/schemas/user.v1.User");
+        }
+
+        @Test
         @DisplayName("Complex nested structure schema is generated correctly")
         void complexNestedStructureSchemaIsCorrect() {
             // Given
