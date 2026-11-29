@@ -1,6 +1,10 @@
 apply plugin: "maven-publish"
 apply plugin: "signing"
 
+tasks.withType(GenerateMavenPom).configureEach {
+    notCompatibleWithConfigurationCache("The Spring dependency-management plugin registers a POM action that captures the project")
+}
+
 java {
     withSourcesJar()
     withJavadocJar()
