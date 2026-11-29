@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation("com.google.protobuf:protobuf-java:${protobufVersion}")
     implementation("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocsVersion}")
     implementation(project(":springdoc-bridge-protobuf"))
