@@ -1,6 +1,12 @@
 apply plugin: "maven-publish"
 apply plugin: "signing"
 
+dependencyManagement {
+    generatedPomCustomization {
+        enabled = false
+    }
+}
+
 java {
     withSourcesJar()
     withJavadocJar()
@@ -48,18 +54,16 @@ publishing {
                     developerConnection = "scm:git:ssh@${githubUrl.get().substring(8)}.git"
                     url = "${githubUrl.get()}"
                 }
-                def optionalDeps = configurations.optional.dependencies.collect {
-                    [group: it.group, name: it.name, version: it.version]
+                def optionalDeps = configurations.optional.incoming.resolutionResult.rootComponent.map { root ->
+                    root.dependencies.collect { it.selected.moduleVersion }
                 }
                 withXml {
                     def dependencies = asNode().dependencies[0] ?: asNode().appendNode("dependencies")
-                    for (dep in optionalDeps) {
+                    for (dep in optionalDeps.get()) {
                         def dependency = dependencies.appendNode("dependency")
                         dependency.appendNode("groupId", dep.group)
                         dependency.appendNode("artifactId", dep.name)
-                        if (dep.version) {
-                            dependency.appendNode("version", dep.version)
-                        }
+                        dependency.appendNode("version", dep.version)
                         dependency.appendNode("optional", "true")
                     }
                 }
