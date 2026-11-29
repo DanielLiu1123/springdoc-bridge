@@ -1,9 +1,9 @@
 plugins {
     id "org.springframework.boot"
+    id "com.google.protobuf"
 }
 
 dependencies {
-    // protobuf-java
     implementation("com.google.protobuf:protobuf-java:${protobufVersion}")
     implementation("org.springframework.boot:spring-boot-starter-web:${springBootVersion}")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocsVersion}")
@@ -12,5 +12,3 @@ dependencies {
     // Test dependencies
     testImplementation("org.springframework.boot:spring-boot-starter-test:${springBootVersion}")
 }
-
-apply from: "${rootDir}/gradle/protobuf.gradle"
