@@ -49,4 +49,4 @@ jobs:
           distribution: 'corretto'
       - uses: gradle/actions/setup-gradle@v4
       - name: Test
-        run: ./gradlew test :examples:protobuf:springBoot40Test --no-daemon
+        run: ./gradlew test --no-daemon
