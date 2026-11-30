@@ -109,7 +109,8 @@ public final class ProtobufModule extends SimpleModule {
             public JsonDeserializer<?> findEnumDeserializer(
                     Class<?> type, DeserializationConfig config, BeanDescription beanDesc) throws JsonMappingException {
                 if (ProtocolMessageEnum.class.isAssignableFrom(type) && type.isEnum()) {
-                    return enumDeserializers.computeIfAbsent(type, k -> new ProtobufEnumDeserializer(k));
+                    return enumDeserializers.computeIfAbsent(
+                            type, k -> new ProtobufEnumDeserializer(k, options.serializeEnumAsInt()));
                 }
                 return super.findEnumDeserializer(type, config, beanDesc);
             }

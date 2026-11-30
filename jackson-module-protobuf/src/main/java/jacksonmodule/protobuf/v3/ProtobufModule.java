@@ -132,7 +132,8 @@ public final class ProtobufModule extends SimpleModule {
                     JavaType type, DeserializationConfig config, BeanDescription.Supplier beanDescRef) {
                 Class<?> clz = type.getRawClass();
                 if (ProtocolMessageEnum.class.isAssignableFrom(clz) && type.isEnumType()) {
-                    return enumDeserializers.computeIfAbsent(clz, k -> new ProtobufEnumDeserializer(k));
+                    return enumDeserializers.computeIfAbsent(
+                            clz, k -> new ProtobufEnumDeserializer(k, options.serializeEnumAsInt()));
                 }
                 return super.findEnumDeserializer(type, config, beanDescRef);
             }

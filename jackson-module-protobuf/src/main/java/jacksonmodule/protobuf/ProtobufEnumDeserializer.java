@@ -20,7 +20,7 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
     private final Map<String, T> nameToEnum = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final T unrecognizedEnum;
 
-    public ProtobufEnumDeserializer(Class<T> clazz) {
+    public ProtobufEnumDeserializer(Class<T> clazz, boolean serializeEnumAsInt) {
         this.clazz = clazz;
         T unknown = null;
         T[] constants = clazz.getEnumConstants();
@@ -35,7 +35,8 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
         for (var value : descriptor.getValues()) {
             nameToEnum.put(value.getName(), numberToEnum.get(value.getNumber()));
         }
-        this.unrecognizedEnum = unknown;
+        // A standalone Java enum cannot retain an unknown wire number.
+        this.unrecognizedEnum = serializeEnumAsInt ? null : unknown;
     }
 
     @Override
@@ -76,6 +77,6 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
         if (unrecognizedEnum != null) {
             return unrecognizedEnum;
         }
-        return ctxt.reportInputMismatch(clazz, "Unknown value for closed protobuf enum %s", clazz.getSimpleName());
+        return ctxt.reportInputMismatch(clazz, "Unknown value for protobuf enum %s", clazz.getSimpleName());
     }
 }
