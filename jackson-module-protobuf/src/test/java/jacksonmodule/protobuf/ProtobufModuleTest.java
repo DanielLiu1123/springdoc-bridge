@@ -28,6 +28,7 @@ import pet.v1.Owner;
 import pet.v1.Pet;
 import pet.v1.PetStatus;
 import pet.v1.PetType;
+import types.v1.ClosedStatus;
 
 @DisplayName("ProtobufModule Tests")
 class ProtobufModuleTest {
@@ -361,6 +362,14 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+
+        @Test
+        void shouldDeserializeClosedEnums() {
+            assertThat(readValue("\"ENABLED\"", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThat(readValue("1", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThatThrownBy(() -> jsonMapper.readValue("999", ClosedStatus.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
 
         @Test
         void shouldRequireExactEnumNumbers() {

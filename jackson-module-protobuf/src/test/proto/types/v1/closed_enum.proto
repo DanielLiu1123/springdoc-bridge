@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+package types.v1;
+
+option java_multiple_files = true;
+
+enum ClosedStatus {
+  option allow_alias = true;
+  ACTIVE = 1;
+  ENABLED = 1;
+}

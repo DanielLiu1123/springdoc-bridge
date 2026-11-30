@@ -27,6 +27,7 @@ import pet.v1.PetStatus;
 import pet.v1.PetType;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
+import types.v1.ClosedStatus;
 
 @DisplayName("ProtobufModule Tests (Jackson 3)")
 class ProtobufModuleTest {
@@ -366,6 +367,16 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+
+        @Test
+        void shouldDeserializeClosedEnums() {
+            assertThat(readValue("\"ENABLED\"", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThat(readValue("1", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThatThrownBy(() -> jsonMapper.readValue("1.00000000000000000001", ClosedStatus.class))
+                    .isInstanceOf(MismatchedInputException.class);
+            assertThatThrownBy(() -> jsonMapper.readValue("999", ClosedStatus.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
 
         @Test
         @DisplayName("Should serialize and deserialize protobuf enums")
