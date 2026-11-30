@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
@@ -51,6 +52,7 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
     private static String readJson(JsonParser p, DeserializationContext ctxt) throws IOException {
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
+                || ctxt.getNodeFactory() != JsonNodeFactory.instance
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)

@@ -7,6 +7,8 @@ import com.fasterxml.jackson.core.exc.InputCoercionException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.google.protobuf.BoolValue;
 import com.google.protobuf.DoubleValue;
 import com.google.protobuf.Duration;
@@ -162,6 +164,21 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Deserialization Tests")
     class MessageDeserializationTests {
+        @Test
+        void preservesCustomTreeFactory() throws Exception {
+            var factory = new JsonNodeFactory() {
+                @Override
+                public TextNode textNode(String value) {
+                    return super.textNode(value.trim());
+                }
+            };
+            var mapper = JsonMapper.builder()
+                    .nodeFactory(factory)
+                    .addModule(new ProtobufModule())
+                    .build();
+            assertThat(mapper.readValue("\" dog \"", StringValue.class)).isEqualTo(StringValue.of("dog"));
+        }
+
         @Test
         void preservesLongCoercionForOversizedIntegerTokens() {
             var mapper = JsonMapper.builder()

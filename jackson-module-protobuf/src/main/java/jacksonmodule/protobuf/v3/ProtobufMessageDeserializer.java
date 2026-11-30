@@ -19,6 +19,7 @@ import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.cfg.JsonNodeFeature;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * Protobuf message deserializer, use {@link JsonFormat#parser()} to deserialize protobuf message.
@@ -55,6 +56,7 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
     private static String readJson(JsonParser p, DeserializationContext ctxt) throws JacksonException {
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
+                || ctxt.getNodeFactory() != JsonNodeFactory.instance
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
