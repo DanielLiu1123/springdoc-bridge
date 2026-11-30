@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.util.JsonFormat;
-import jacksonmodule.protobuf.internal.ProtoJsonChunks;
 import java.io.IOException;
 
 /**
@@ -35,16 +34,11 @@ final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends JsonSe
 
     @Override
     public void serialize(T value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-
+        String json = options.printer().print(value);
         if (gen instanceof JsonGeneratorImpl) {
-            var chunks = ProtoJsonChunks.print(options.printer(), value);
-            gen.writeRawValue(chunks.get(0));
-            for (int i = 1; i < chunks.size(); i++) {
-                gen.writeRaw(chunks.get(i));
-            }
+            gen.writeRawValue(json);
             return;
         }
-        String json = options.printer().print(value);
         try (var parser = JSON.createParser(json)) {
             parser.nextToken();
             gen.copyCurrentStructure(parser);

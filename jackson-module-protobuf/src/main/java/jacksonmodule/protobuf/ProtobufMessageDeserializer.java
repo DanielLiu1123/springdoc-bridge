@@ -1,24 +1,15 @@
 package jacksonmodule.protobuf;
 
-import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.json.ReaderBasedJsonParser;
-import com.fasterxml.jackson.core.json.UTF8StreamJsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
-import com.fasterxml.jackson.databind.deser.std.JsonNodeDeserializer;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
 import java.io.IOException;
-import java.io.StringWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -28,8 +19,6 @@ import java.lang.reflect.Method;
  * @param <T> protobuf message type
  */
 final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends JsonDeserializer<T> {
-
-    private static final JsonFactory JSON = new JsonFactory();
 
     private final ProtobufModule.Options options;
     private final Message defaultInstance;
@@ -43,32 +32,15 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
     @SuppressWarnings("unchecked")
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 
-        var json = readJson(p, ctxt);
+        var treeNode = p.readValueAsTree();
+
+        String json = treeNode.toString();
+
         var builder = defaultInstance.toBuilder();
 
         options.parser().merge(json, builder);
 
         return (T) builder.build();
-    }
-
-    private static String readJson(JsonParser p, DeserializationContext ctxt) throws IOException {
-        // Keep databind's tree semantics for other formats and explicit tree-read options.
-        if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
-                || ctxt.getNodeFactory() != JsonNodeFactory.instance
-                || !ctxt.findRootValueDeserializer(ctxt.constructType(JsonNode.class))
-                        .getClass()
-                        .equals(JsonNodeDeserializer.class)
-                || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
-                || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-                || !ctxt.isEnabled(JsonNodeFeature.READ_NULL_PROPERTIES)) {
-            return p.readValueAsTree().toString();
-        }
-        var json = new StringWriter();
-        try (var generator = JSON.createGenerator(json)) {
-            generator.copyCurrentStructure(p);
-        }
-        return json.toString();
     }
 
     @Override
