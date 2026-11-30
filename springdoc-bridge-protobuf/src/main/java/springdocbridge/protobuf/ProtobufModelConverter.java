@@ -224,18 +224,27 @@ public class ProtobufModelConverter implements ModelConverter {
     /**
      * Resolve the type that JsonFormat writes for a protobuf field.
      */
-    private static Type getJsonFieldType(Class<?> javaClass, Descriptors.FieldDescriptor fieldDescriptor) {
-        if (fieldDescriptor.isMapField()
-                && fieldDescriptor.getMessageType().findFieldByNumber(2).getJavaType()
-                        == Descriptors.FieldDescriptor.JavaType.LONG) {
-            return ResolvableType.forClassWithGenerics(Map.class, String.class, String.class)
-                    .getType();
+    private Type getJsonFieldType(Class<?> javaClass, Descriptors.FieldDescriptor fieldDescriptor) {
+        var element =
+                fieldDescriptor.isMapField() ? fieldDescriptor.getMessageType().findFieldByNumber(2) : fieldDescriptor;
+        Class<?> wireType = null;
+        if (element.getJavaType() == Descriptors.FieldDescriptor.JavaType.LONG) {
+            wireType = String.class;
+        } else if (properties.isSerializeEnumAsInt()
+                && element.getJavaType() == Descriptors.FieldDescriptor.JavaType.ENUM
+                && !element.getEnumType().isClosed()
+                && !element.getEnumType().equals(NullValue.getDescriptor())) {
+            // Open enum fields retain arbitrary int32 values inside messages.
+            wireType = Integer.class;
         }
-        if (fieldDescriptor.getJavaType() == Descriptors.FieldDescriptor.JavaType.LONG) {
+        if (wireType != null) {
+            if (fieldDescriptor.isMapField()) {
+                return ResolvableType.forClassWithGenerics(Map.class, String.class, wireType)
+                        .getType();
+            }
             return fieldDescriptor.isRepeated()
-                    ? ResolvableType.forClassWithGenerics(List.class, String.class)
-                            .getType()
-                    : String.class;
+                    ? ResolvableType.forClassWithGenerics(List.class, wireType).getType()
+                    : wireType;
         }
 
         String prefix = "get" + fieldNameToGetterInfix(fieldDescriptor.getName());
@@ -357,13 +366,10 @@ public class ProtobufModelConverter implements ModelConverter {
         Schema<?> enumSchema;
         if (properties.isSerializeEnumAsInt()) {
             var numbers = new IntegerSchema().format("int32");
-            // Open enums can carry numeric values outside the descriptor.
-            if (enumDescriptor.isClosed()) {
-                enumDescriptor.getValues().stream()
-                        .map(Descriptors.EnumValueDescriptor::getNumber)
-                        .distinct()
-                        .forEach(numbers::addEnumItemObject);
-            }
+            enumDescriptor.getValues().stream()
+                    .map(Descriptors.EnumValueDescriptor::getNumber)
+                    .distinct()
+                    .forEach(numbers::addEnumItemObject);
             enumSchema = numbers;
         } else {
             var strings = new StringSchema();

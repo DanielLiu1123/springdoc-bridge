@@ -38,13 +38,21 @@ class ProtoJsonPolicyIT {
         assertThat(mapper.readTree(response.body()).required("enum_field").isIntegralNumber())
                 .isTrue();
 
+        var values = client.send(
+                HttpRequest.newBuilder(root.resolve("/test/well-known-types/enum-values"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(values.body()).isEqualTo("[0,1,2,3]");
+
         var docs = client.send(
                 HttpRequest.newBuilder(root.resolve("/v3/api-docs")).build(), HttpResponse.BodyHandlers.ofString());
         var schemas = mapper.readTree(docs.body()).at("/components/schemas");
         assertThat(schemas.required("wellknown.v1.EnumTypesTest")
-                        .at("/properties/enum_field/$ref")
+                        .at("/properties/enum_field/type")
                         .asString())
-                .isEqualTo("#/components/schemas/wellknown.v1.TestEnum");
+                .isEqualTo("integer");
+        assertThat(schemas.required("wellknown.v1.TestEnum").required("enum").toString())
+                .isEqualTo("[0,1,2,3]");
         assertThat(schemas.required("wellknown.v1.TestEnum").required("type").asString())
                 .isEqualTo("integer");
     }

@@ -53,6 +53,8 @@ public class WellKnownTypesController {
     @GetMapping("/enum-values")
     @Operation(summary = "Get enum values", description = "Returns enum values to test enum schema generation")
     public TestEnum[] getEnumValues() {
-        return TestEnum.values();
+        return TestEnum.getDescriptor().getValues().stream()
+                .map(TestEnum::valueOf)
+                .toArray(TestEnum[]::new);
     }
 }
