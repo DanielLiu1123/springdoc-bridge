@@ -10,10 +10,8 @@ java {
     withJavadocJar()
 }
 
-// see https://docs.gradle.org/9.1.0/userguide/configuration_cache_requirements.html#config_cache:requirements:external_processes
-def githubUrl = providers.exec {
-    commandLine("git", "-C", rootDir, "config", "--get", "remote.origin.url")
-}.standardOutput.asText
+def repositoryPath = "DanielLiu1123/springdoc-bridge"
+def projectUrl = "https://github.com/${repositoryPath}"
 
 publishing {
     publications {
@@ -30,7 +28,7 @@ publishing {
                 }
             }
             pom {
-                url = "${githubUrl.get()}"
+                url = projectUrl
                 name = project.name
                 description = project.description ?: project.name
                 licenses {
@@ -48,9 +46,9 @@ publishing {
                     }
                 }
                 scm {
-                    connection = "scm:git:git://${githubUrl.get().substring(8)}.git"
-                    developerConnection = "scm:git:ssh@${githubUrl.get().substring(8)}.git"
-                    url = "${githubUrl.get()}"
+                    connection = "scm:git:${projectUrl}.git"
+                    developerConnection = "scm:git:ssh://git@github.com/${repositoryPath}.git"
+                    url = projectUrl
                 }
                 def optionalDeps = configurations.optional.incoming.resolutionResult.rootComponent.map { root ->
                     root.dependencies.collect { it.selected.moduleVersion }
