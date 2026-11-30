@@ -145,6 +145,7 @@ to [jackson-module-protobuf#custom-configuration](../jackson-module-protobuf/REA
 | `springdoc-bridge.protobuf.enabled`                  | `boolean` | `true`      | Enable or disable protobuf support               |
 | `springdoc-bridge.protobuf.register-protobuf-module` | `boolean` | `true`      | Auto-register Jackson ProtobufModule             |
 | `springdoc-bridge.protobuf.schema-naming-strategy`   | `enum`    | `SPRINGDOC` | Schema naming strategy (`SPRINGDOC`, `PROTOBUF`) |
+| `springdoc-bridge.protobuf.serialize-enum-as-int`   | `boolean` | `false`     | Write protobuf enum values as numbers in JSON and describe them as integers in OpenAPI. |
 | `springdoc-bridge.protobuf.oneof-behavior`          | `enum`    | `FLATTEN`   | `FLATTEN` lists oneof members as optional properties. `ONE_OF` adds an OpenAPI constraint allowing at most one member per group. |
 
 ### Schema Naming Strategies
