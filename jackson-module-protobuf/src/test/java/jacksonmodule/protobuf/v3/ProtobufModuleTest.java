@@ -44,6 +44,12 @@ class ProtobufModuleTest {
     class MessageSerializationTests {
 
         @Test
+        void shouldConvertMessageToTree() {
+            var pet = Pet.newBuilder().setName("Max").build();
+            assertThat(jsonMapper.valueToTree(pet).path("name").asString()).isEqualTo("Max");
+        }
+
+        @Test
         @DisplayName("Should serialize simple Pet message to JSON")
         void shouldSerializeSimplePetMessage() {
             // Arrange
