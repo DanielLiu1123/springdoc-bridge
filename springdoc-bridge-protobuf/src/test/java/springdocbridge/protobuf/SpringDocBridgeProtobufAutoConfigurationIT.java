@@ -1,7 +1,11 @@
 package springdocbridge.protobuf;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import com.google.protobuf.Any;
+import com.google.protobuf.StringValue;
+import com.google.protobuf.TypeRegistry;
 import jacksonmodule.protobuf.ProtobufModule;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +69,25 @@ class SpringDocBridgeProtobufAutoConfigurationIT {
     void shouldRegisterSpringdocBridgeProtobufModelConverter() {
         try (var ctx = newAppBuilder().run()) {
             assertThatCode(() -> ctx.getBean(ProtobufModelConverter.class)).doesNotThrowAnyException();
+        }
+    }
+
+    @Test
+    void registeredAnyTypesRoundTripWithBothJacksonVersions() throws Exception {
+        var registry =
+                TypeRegistry.newBuilder().add(StringValue.getDescriptor()).build();
+        try (var ctx = newAppBuilder()
+                .initializers(c -> c.getBeanFactory().registerSingleton("types", registry))
+                .run()) {
+            var value = Any.pack(StringValue.of("hello"));
+            var jackson2 = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                    .addModule(ctx.getBean(ProtobufModule.class))
+                    .build();
+            var jackson3 = ctx.getBean(tools.jackson.databind.json.JsonMapper.class);
+            assertThat(jackson2.readValue(jackson2.writeValueAsString(value), Any.class))
+                    .isEqualTo(value);
+            assertThat(jackson3.readValue(jackson3.writeValueAsString(value), Any.class))
+                    .isEqualTo(value);
         }
     }
 

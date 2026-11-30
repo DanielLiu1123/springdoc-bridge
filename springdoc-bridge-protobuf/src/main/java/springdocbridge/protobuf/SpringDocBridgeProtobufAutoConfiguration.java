@@ -1,9 +1,11 @@
 package springdocbridge.protobuf;
 
+import com.google.protobuf.TypeRegistry;
 import com.google.protobuf.util.JsonFormat;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.providers.ObjectMapperProvider;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -71,8 +73,14 @@ public class SpringDocBridgeProtobufAutoConfiguration {
     static class Jackson2 {
         @Bean
         @ConditionalOnMissingBean
-        public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule() {
-            return new jacksonmodule.protobuf.ProtobufModule();
+        public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule(
+                ObjectProvider<TypeRegistry> registryProvider) {
+            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
+            var defaults = jacksonmodule.protobuf.ProtobufModule.Options.DEFAULT;
+            return new jacksonmodule.protobuf.ProtobufModule(defaults.toBuilder()
+                    .parser(defaults.parser().usingTypeRegistry(registry))
+                    .printer(defaults.printer().usingTypeRegistry(registry))
+                    .build());
         }
     }
 
@@ -85,8 +93,14 @@ public class SpringDocBridgeProtobufAutoConfiguration {
     static class Jackson3 {
         @Bean
         @ConditionalOnMissingBean
-        public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule() {
-            return new jacksonmodule.protobuf.v3.ProtobufModule();
+        public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule(
+                ObjectProvider<TypeRegistry> registryProvider) {
+            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
+            var defaults = jacksonmodule.protobuf.v3.ProtobufModule.Options.DEFAULT;
+            return new jacksonmodule.protobuf.v3.ProtobufModule(defaults.toBuilder()
+                    .parser(defaults.parser().usingTypeRegistry(registry))
+                    .printer(defaults.printer().usingTypeRegistry(registry))
+                    .build());
         }
     }
 

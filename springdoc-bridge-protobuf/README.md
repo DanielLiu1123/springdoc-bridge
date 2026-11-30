@@ -160,3 +160,17 @@ to [jackson-module-protobuf#custom-configuration](../jackson-module-protobuf/REA
 ## Examples
 
 - [Protobuf Example](../examples/protobuf) - Full Spring Boot application with protobuf integration
+
+### Registering types packed in Any
+
+Declare a `com.google.protobuf.TypeRegistry` bean to let both Jackson modules read and write
+`google.protobuf.Any` values containing your messages.
+
+```java
+@Bean
+TypeRegistry protobufTypes() {
+    return TypeRegistry.newBuilder().add(User.getDescriptor()).build();
+}
+```
+
+When several registries exist, mark the one used by the bridge with `@Primary`.
