@@ -3,6 +3,7 @@ package jacksonmodule.protobuf.v3;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.google.protobuf.BoolValue;
 import com.google.protobuf.DoubleValue;
 import com.google.protobuf.Duration;
@@ -373,6 +374,24 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+
+        @Test
+        void shouldKeepFieldFormatForOtherEnums() {
+            record Formatted(
+                    @JsonFormat(shape = JsonFormat.Shape.NUMBER)
+                    PetType type) {}
+            assertThat(writeValueAsString(new Formatted(PetType.CAT))).isEqualTo("{\"type\":2}");
+        }
+
+        @Test
+        void shouldWriteNullValueAsJsonNull() throws Exception {
+            var options =
+                    ProtobufModule.Options.builder().serializeEnumAsInt(true).build();
+            var numericMapper =
+                    JsonMapper.builder().addModule(new ProtobufModule(options)).build();
+            assertThat(writeValueAsString(NullValue.NULL_VALUE)).isEqualTo("null");
+            assertThat(numericMapper.writeValueAsString(NullValue.NULL_VALUE)).isEqualTo("null");
+        }
 
         @Test
         void shouldDeserializeClosedEnums() {

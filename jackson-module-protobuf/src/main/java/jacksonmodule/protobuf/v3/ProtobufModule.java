@@ -1,6 +1,7 @@
 package jacksonmodule.protobuf.v3;
 
 import com.google.protobuf.MessageOrBuilder;
+import com.google.protobuf.NullValue;
 import com.google.protobuf.ProtocolMessageEnum;
 import com.google.protobuf.util.JsonFormat;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -102,6 +103,18 @@ public final class ProtobufModule extends SimpleModule {
                     return enumSerializer;
                 }
                 return super.findSerializer(config, type, beanDescRef, formatOverrides);
+            }
+
+            @Override
+            public ValueSerializer<?> findEnumSerializer(
+                    SerializationConfig config,
+                    JavaType type,
+                    BeanDescription.Supplier beanDescRef,
+                    com.fasterxml.jackson.annotation.JsonFormat.Value formatOverrides) {
+                if (type.hasRawClass(NullValue.class)) {
+                    return enumSerializer;
+                }
+                return super.findEnumSerializer(config, type, beanDescRef, formatOverrides);
             }
         });
         context.addDeserializers(new Deserializers.Base() {
