@@ -34,7 +34,6 @@ import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import jakarta.annotation.Nullable;
-import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -218,23 +217,19 @@ public class ProtobufModelConverter implements ModelConverter {
      * Find the getter method for the given field descriptor.
      */
     private static Type getGetterReturnType(Class<?> javaClass, Descriptors.FieldDescriptor fieldDescriptor) {
-        String fieldName = fieldDescriptor.getName();
-
-        String getterMethodName;
-        if (fieldDescriptor.isMapField()) {
-            getterMethodName = "get" + fieldNameToGetterInfix(fieldName) + "Map";
-        } else if (fieldDescriptor.isRepeated()) {
-            getterMethodName = "get" + fieldNameToGetterInfix(fieldName) + "List";
-        } else {
-            getterMethodName = "get" + fieldNameToGetterInfix(fieldName);
+        String prefix = "get" + fieldNameToGetterInfix(fieldDescriptor.getName());
+        String suffix = fieldDescriptor.isMapField() ? "Map" : fieldDescriptor.isRepeated() ? "List" : "";
+        // protoc escapes reserved accessor names with '_' and appends the field number
+        // to disambiguate colliding getters (e.g. repeated item and scalar item_count).
+        for (String infix :
+                List.of("_", "_" + fieldDescriptor.getNumber(), "", Integer.toString(fieldDescriptor.getNumber()))) {
+            try {
+                return javaClass.getMethod(prefix + infix + suffix).getGenericReturnType();
+            } catch (NoSuchMethodException ignored) {
+                // Try the next generated spelling.
+            }
         }
-
-        try {
-            Method getterMethod = javaClass.getMethod(getterMethodName);
-            return getterMethod.getGenericReturnType();
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        }
+        throw new IllegalStateException("No generated getter for " + fieldDescriptor.getFullName());
     }
 
     private static String underlineToCamel(String name) {

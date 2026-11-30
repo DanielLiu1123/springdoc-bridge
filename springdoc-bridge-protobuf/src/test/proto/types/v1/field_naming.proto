@@ -15,3 +15,9 @@ message FieldNamingTestMessage {
   int32 my2nd_value = 3;
   string normal_field = 4;
 }
+
+message AccessorCollision {
+  repeated string item = 1;
+  bool item_count = 2;
+  string serialized_size = 3;
+}
