@@ -145,6 +145,7 @@ to [jackson-module-protobuf#custom-configuration](../jackson-module-protobuf/REA
 | `springdoc-bridge.protobuf.enabled`                  | `boolean` | `true`      | Enable or disable protobuf support               |
 | `springdoc-bridge.protobuf.register-protobuf-module` | `boolean` | `true`      | Auto-register Jackson ProtobufModule             |
 | `springdoc-bridge.protobuf.schema-naming-strategy`   | `enum`    | `SPRINGDOC` | Schema naming strategy (`SPRINGDOC`, `PROTOBUF`) |
+| `springdoc-bridge.protobuf.oneof-behavior`          | `enum`    | `FLATTEN`   | `FLATTEN` lists oneof members as optional properties. `ONE_OF` adds an OpenAPI constraint allowing at most one member per group. |
 
 ### Schema Naming Strategies
 
@@ -160,20 +161,3 @@ to [jackson-module-protobuf#custom-configuration](../jackson-module-protobuf/REA
 ## Examples
 
 - [Protobuf Example](../examples/protobuf) - Full Spring Boot application with protobuf integration
-
-### ProtoJSON naming and enum values
-
-OpenAPI and the auto-configured Jackson modules use the field's explicit `json_name` or, when omitted,
-its default lowerCamelCase name. A custom `JsonFormat.Printer` supplied to a Jackson module controls that
-module's output. OpenAPI continues to use the descriptor's JSON field names.
-
-Set `springdoc-bridge.protobuf.serialize-enum-as-int=true` to emit and document numeric enum values.
-This setting defaults to false.
-
-With numeric enums, messages retain unknown enum numbers. Standalone Java enum values cannot retain an unknown number, so numeric mode rejects these inputs.
-
-### Documenting oneof groups
-
-Set `springdoc-bridge.protobuf.oneof-behavior=one-of` to document each group as mutually exclusive.
-Clients may omit the group or send one member. Multiple groups are independent.
-The default `flatten` retains the existing optional properties without additional constraints.
