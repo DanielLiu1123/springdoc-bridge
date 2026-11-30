@@ -43,10 +43,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springframework.beans.BeanUtils;
-import tools.jackson.databind.JavaType;
 
 /**
  * OpenAPI model converter that provides specialized schema generation for Protocol Buffers (protobuf)
@@ -88,23 +88,26 @@ public class ProtobufModelConverter implements ModelConverter {
     @SuppressWarnings("rawtypes")
     private static final Map<Class<?>, Schema> SPECIAL_TYPE_SCHEMAS = createSpecialTypeSchemas();
 
-    private final ObjectMapperProvider springDocObjectMapper;
+    private final Function<Type, Class<?>> resolveRawClass;
     private final ProtobufNameResolver protobufNameResolver;
 
     public ProtobufModelConverter(
             ObjectMapperProvider springDocObjectMapper, ProtobufNameResolver protobufNameResolver) {
-        this.springDocObjectMapper = springDocObjectMapper;
+        this(SpringDocTypeResolver.forProvider(springDocObjectMapper), protobufNameResolver);
+    }
+
+    private ProtobufModelConverter(
+            Function<Type, Class<?>> resolveRawClass, ProtobufNameResolver protobufNameResolver) {
+        this.resolveRawClass = resolveRawClass;
         this.protobufNameResolver = protobufNameResolver;
     }
 
     @Override
     public Schema<?> resolve(AnnotatedType type, ModelConverterContext context, Iterator<ModelConverter> chain) {
-        JavaType javaType = springDocObjectMapper.jsonMapper().constructType(type.getType());
-        if (javaType == null) {
+        Class<?> cls = resolveRawClass.apply(type.getType());
+        if (cls == null) {
             return chain.hasNext() ? chain.next().resolve(type, context, chain) : null;
         }
-
-        Class<?> cls = javaType.getRawClass();
 
         Schema<?> schemaForSpecialType = createSchemaForSpecialType(cls, context);
         if (schemaForSpecialType != null) {
