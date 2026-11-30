@@ -1,6 +1,9 @@
 package jacksonmodule.protobuf;
 
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.json.JsonGeneratorImpl;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.google.protobuf.MessageOrBuilder;
@@ -14,6 +17,15 @@ import java.io.IOException;
  */
 final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends JsonSerializer<T> {
 
+    // Only parses output already produced in memory by JsonFormat.Printer.
+    private static final JsonFactory JSON = JsonFactory.builder()
+            .streamReadConstraints(StreamReadConstraints.builder()
+                    .maxStringLength(Integer.MAX_VALUE)
+                    .maxNameLength(Integer.MAX_VALUE)
+                    .maxNestingDepth(Integer.MAX_VALUE)
+                    .build())
+            .build();
+
     private final ProtobufModule.Options options;
 
     public ProtobufMessageSerializer(ProtobufModule.Options options) {
@@ -22,6 +34,14 @@ final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends JsonSe
 
     @Override
     public void serialize(T value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-        gen.writeRawValue(options.printer().print(value));
+        String json = options.printer().print(value);
+        if (gen instanceof JsonGeneratorImpl) {
+            gen.writeRawValue(json);
+            return;
+        }
+        try (var parser = JSON.createParser(json)) {
+            parser.nextToken();
+            gen.copyCurrentStructure(parser);
+        }
     }
 }
