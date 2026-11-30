@@ -151,7 +151,7 @@ public class ProtobufModelConverter implements ModelConverter {
 
         for (var field : descriptor.getFields()) {
             var fieldType = getJsonFieldType(cls, field);
-            var fieldName = jsonFieldName(field);
+            var fieldName = field.getJsonName();
 
             var fieldSchema = context.resolve(
                     new AnnotatedType(fieldType).schemaProperty(true).resolveAsRef(true));
@@ -182,17 +182,13 @@ public class ProtobufModelConverter implements ModelConverter {
         var choices = new Schema<>();
         var anyMember = new Schema<>();
         for (var field : group.getFields()) {
-            var present = new Schema<>().addRequiredItem(jsonFieldName(field));
+            var present = new Schema<>().addRequiredItem(field.getJsonName());
             choices.addOneOfItem(present);
             anyMember.addAnyOfItem(present);
         }
         // Exactly one branch matches when no member has been set.
         choices.addOneOfItem(new Schema<>().not(anyMember));
         return choices;
-    }
-
-    private String jsonFieldName(Descriptors.FieldDescriptor field) {
-        return properties.isPreserveProtoFieldNames() ? field.getName() : field.getJsonName();
     }
 
     private static boolean isOptional(Descriptors.FieldDescriptor field) {

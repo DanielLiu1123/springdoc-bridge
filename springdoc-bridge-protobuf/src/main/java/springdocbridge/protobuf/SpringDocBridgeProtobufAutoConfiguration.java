@@ -73,10 +73,8 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule(
                 SpringDocBridgeProtobufProperties properties) {
-            var defaults = jacksonmodule.protobuf.ProtobufModule.Options.DEFAULT;
-            return new jacksonmodule.protobuf.ProtobufModule(defaults.toBuilder()
+            return new jacksonmodule.protobuf.ProtobufModule(jacksonmodule.protobuf.ProtobufModule.Options.builder()
                     .serializeEnumAsInt(properties.isSerializeEnumAsInt())
-                    .printer(configurePrinter(defaults.printer(), properties))
                     .build());
         }
     }
@@ -92,20 +90,11 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule(
                 SpringDocBridgeProtobufProperties properties) {
-            var defaults = jacksonmodule.protobuf.v3.ProtobufModule.Options.DEFAULT;
-            return new jacksonmodule.protobuf.v3.ProtobufModule(defaults.toBuilder()
-                    .serializeEnumAsInt(properties.isSerializeEnumAsInt())
-                    .printer(configurePrinter(defaults.printer(), properties))
-                    .build());
+            return new jacksonmodule.protobuf.v3.ProtobufModule(
+                    jacksonmodule.protobuf.v3.ProtobufModule.Options.builder()
+                            .serializeEnumAsInt(properties.isSerializeEnumAsInt())
+                            .build());
         }
-    }
-
-    private static JsonFormat.Printer configurePrinter(
-            JsonFormat.Printer printer, SpringDocBridgeProtobufProperties properties) {
-        if (properties.isPreserveProtoFieldNames()) {
-            printer = printer.preservingProtoFieldNames();
-        }
-        return properties.isSerializeEnumAsInt() ? printer.printingEnumsAsInts() : printer;
     }
 
     /**

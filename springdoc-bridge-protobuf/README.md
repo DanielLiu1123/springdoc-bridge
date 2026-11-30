@@ -163,10 +163,12 @@ to [jackson-module-protobuf#custom-configuration](../jackson-module-protobuf/REA
 
 ### ProtoJSON naming and enum values
 
-Set `springdoc-bridge.protobuf.preserve-proto-field-names=true` to use the original proto field names.
-Set `springdoc-bridge.protobuf.serialize-enum-as-int=true` to emit numeric enum values.
-Both settings default to false and apply to the auto-configured Jackson modules and OpenAPI schemas.
-If you supply your own module or printer, configure it to match these settings.
+OpenAPI and the auto-configured Jackson modules use the field's explicit `json_name` or, when omitted,
+its default lowerCamelCase name. A custom `JsonFormat.Printer` supplied to a Jackson module controls that
+module's output. OpenAPI continues to use the descriptor's JSON field names.
+
+Set `springdoc-bridge.protobuf.serialize-enum-as-int=true` to emit and document numeric enum values.
+This setting defaults to false.
 
 With numeric enums, messages retain unknown enum numbers. Standalone Java enum values cannot retain an unknown number, so numeric mode rejects these inputs.
 
