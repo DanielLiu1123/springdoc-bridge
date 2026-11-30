@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.google.protobuf.BoolValue;
+import com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type;
 import com.google.protobuf.DoubleValue;
 import com.google.protobuf.Duration;
 import com.google.protobuf.ListValue;
@@ -366,6 +367,14 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+
+        @Test
+        void shouldDeserializeClosedEnums() {
+            assertThat(readValue("\"TYPE_STRING\"", Type.class)).isEqualTo(Type.TYPE_STRING);
+            assertThat(readValue("9", Type.class)).isEqualTo(Type.TYPE_STRING);
+            assertThatThrownBy(() -> jsonMapper.readValue("999", Type.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
 
         @Test
         @DisplayName("Should serialize and deserialize protobuf enums")
