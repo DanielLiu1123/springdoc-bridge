@@ -146,7 +146,7 @@ public class ProtobufModelConverter implements ModelConverter {
 
         for (var field : descriptor.getFields()) {
             var fieldType = getJsonFieldType(cls, field);
-            var fieldName = underlineToCamel(field.getName());
+            var fieldName = field.getJsonName();
 
             var fieldSchema = context.resolve(
                     new AnnotatedType(fieldType).schemaProperty(true).resolveAsRef(true));
@@ -244,21 +244,6 @@ public class ProtobufModelConverter implements ModelConverter {
             }
         }
         throw new IllegalStateException("No generated getter for " + fieldDescriptor.getFullName());
-    }
-
-    private static String underlineToCamel(String name) {
-        var sb = new StringBuilder();
-        var len = name.length();
-        var end = len - 1;
-        for (var i = 0; i < len; i++) {
-            var c = name.charAt(i);
-            if (c == '_' && i < end) {
-                sb.append(Character.toUpperCase(name.charAt(++i)));
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
     }
 
     /**
