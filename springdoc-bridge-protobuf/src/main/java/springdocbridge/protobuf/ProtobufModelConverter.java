@@ -167,8 +167,13 @@ public class ProtobufModelConverter implements ModelConverter {
         }
 
         if (properties.getOneofBehavior() == SpringDocBridgeProtobufProperties.OneofBehavior.ONE_OF) {
-            for (var group : descriptor.getRealOneofs()) {
-                schema.addAllOfItem(oneofConstraint(group));
+            var groups = descriptor.getRealOneofs();
+            if (groups.size() == 1) {
+                schema.setOneOf(oneofConstraint(groups.get(0)).getOneOf());
+            } else {
+                for (var group : groups) {
+                    schema.addAllOfItem(oneofConstraint(group));
+                }
             }
         }
 

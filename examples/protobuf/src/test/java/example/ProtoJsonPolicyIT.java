@@ -51,9 +51,9 @@ class ProtoJsonPolicyIT {
                         .at("/properties/enumField/type")
                         .asString())
                 .isEqualTo("integer");
-        var groups = schemas.required("user.v1.PatchUserRequest").required("allOf");
-        assertThat(groups.size()).isEqualTo(1); // proto3 optional fields have synthetic oneofs
-        var choices = groups.get(0).required("oneOf");
+        var patchRequest = schemas.required("user.v1.PatchUserRequest");
+        assertThat(patchRequest.has("allOf")).isFalse();
+        var choices = patchRequest.required("oneOf");
         assertThat(choices.size()).isEqualTo(3);
         assertThat(choices.at("/0/required/0").asString()).isEqualTo("contactEmail");
         assertThat(choices.at("/1/required/0").asString()).isEqualTo("contactPhone");
