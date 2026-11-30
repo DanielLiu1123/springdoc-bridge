@@ -98,10 +98,19 @@ public final class ProtobufModule extends SimpleModule {
                 if (MessageOrBuilder.class.isAssignableFrom(type.getRawClass())) {
                     return messageSerializer;
                 }
-                if (ProtocolMessageEnum.class.isAssignableFrom(type.getRawClass()) && type.isEnumType()) {
+                return super.findSerializer(config, type, beanDescRef, formatOverrides);
+            }
+
+            @Override
+            public ValueSerializer<?> findEnumSerializer(
+                    SerializationConfig config,
+                    JavaType type,
+                    BeanDescription.Supplier beanDescRef,
+                    com.fasterxml.jackson.annotation.JsonFormat.Value formatOverrides) {
+                if (ProtocolMessageEnum.class.isAssignableFrom(type.getRawClass())) {
                     return enumSerializer;
                 }
-                return super.findSerializer(config, type, beanDescRef, formatOverrides);
+                return super.findEnumSerializer(config, type, beanDescRef, formatOverrides);
             }
         });
         context.addDeserializers(new Deserializers.Base() {
