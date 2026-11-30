@@ -1,9 +1,8 @@
 package jacksonmodule.protobuf.v3;
 
+import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.util.JsonFormat;
-import jacksonmodule.protobuf.internal.ProtoJsonChunks;
-import java.io.IOException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.ObjectReadContext;
@@ -38,21 +37,16 @@ final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends ValueS
     @Override
     public void serialize(T value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
         try {
-
+            String json = options.printer().print(value);
             if (gen instanceof JsonGeneratorBase) {
-                var chunks = ProtoJsonChunks.print(options.printer(), value);
-                gen.writeRawValue(chunks.get(0));
-                for (int i = 1; i < chunks.size(); i++) {
-                    gen.writeRaw(chunks.get(i));
-                }
+                gen.writeRawValue(json);
                 return;
             }
-            String json = options.printer().print(value);
             try (var parser = JSON.createParser(ObjectReadContext.empty(), json)) {
                 parser.nextToken();
                 gen.copyCurrentStructure(parser);
             }
-        } catch (IOException e) {
+        } catch (InvalidProtocolBufferException e) {
             throw new IllegalStateException("Failed to serialize protobuf message", e);
         }
     }

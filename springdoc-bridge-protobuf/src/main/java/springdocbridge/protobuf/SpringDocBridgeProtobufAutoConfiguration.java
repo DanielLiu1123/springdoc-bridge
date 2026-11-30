@@ -1,11 +1,9 @@
 package springdocbridge.protobuf;
 
-import com.google.protobuf.TypeRegistry;
 import com.google.protobuf.util.JsonFormat;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.providers.ObjectMapperProvider;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -74,13 +72,11 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule(
-                ObjectProvider<TypeRegistry> registryProvider, SpringDocBridgeProtobufProperties properties) {
-            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
+                SpringDocBridgeProtobufProperties properties) {
             var defaults = jacksonmodule.protobuf.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.ProtobufModule(defaults.toBuilder()
-                    .parser(defaults.parser().usingTypeRegistry(registry))
                     .serializeEnumAsInt(properties.isSerializeEnumAsInt())
-                    .printer(configurePrinter(defaults.printer().usingTypeRegistry(registry), properties))
+                    .printer(configurePrinter(defaults.printer(), properties))
                     .build());
         }
     }
@@ -95,13 +91,11 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule(
-                ObjectProvider<TypeRegistry> registryProvider, SpringDocBridgeProtobufProperties properties) {
-            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
+                SpringDocBridgeProtobufProperties properties) {
             var defaults = jacksonmodule.protobuf.v3.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.v3.ProtobufModule(defaults.toBuilder()
-                    .parser(defaults.parser().usingTypeRegistry(registry))
                     .serializeEnumAsInt(properties.isSerializeEnumAsInt())
-                    .printer(configurePrinter(defaults.printer().usingTypeRegistry(registry), properties))
+                    .printer(configurePrinter(defaults.printer(), properties))
                     .build());
         }
     }
