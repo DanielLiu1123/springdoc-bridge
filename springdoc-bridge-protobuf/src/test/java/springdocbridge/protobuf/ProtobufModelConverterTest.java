@@ -212,6 +212,13 @@ class ProtobufModelConverterTest {
     class FieldNamingTests {
 
         @Test
+        void shouldUseExplicitJsonName() {
+            var schema = resolve(FieldNamingTestMessage.class);
+            assertThat(schema.getProperties()).containsKey("accountID").doesNotContainKey("accountId");
+            assertThat(schema.getRequired()).contains("accountID").doesNotContain("accountId");
+        }
+
+        @Test
         void resolvesDisambiguatedProtocAccessors() {
             var fields = resolve(AccessorCollision.class).getProperties();
             assertThat(fields.get("item").getTypes()).containsExactly("array");

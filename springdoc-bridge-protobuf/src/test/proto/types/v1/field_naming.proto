@@ -14,6 +14,7 @@ message FieldNamingTestMessage {
   string a1b48 = 2;
   int32 my2nd_value = 3;
   string normal_field = 4;
+  string account_id = 5 [json_name = "accountID"];
 }
 
 message AccessorCollision {
