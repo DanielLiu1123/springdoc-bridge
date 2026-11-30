@@ -9,7 +9,7 @@ serialization formats, enabling accurate OpenAPI documentation for APIs using di
 ## Overview
 
 SpringDoc OpenAPI handles standard Java objects and JSON APIs. For specialized data formats like Protocol Buffers,
-Apache Avro, or MessagePack, Springdoc Bridge provides format-specific modules to ensure proper OpenAPI schema
+Springdoc Bridge provides format-specific modules to ensure proper OpenAPI schema
 representation.
 
 ## Supported Modules
