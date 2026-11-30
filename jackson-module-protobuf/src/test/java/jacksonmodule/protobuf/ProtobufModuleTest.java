@@ -161,6 +161,12 @@ class ProtobufModuleTest {
         }
 
         @Test
+        void invalidTimestampIsAnInputError() {
+            assertThatThrownBy(() -> jsonMapper.readValue("\"not a timestamp\"", Timestamp.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
+
+        @Test
         @DisplayName("Should deserialize simple Pet message from JSON")
         void shouldDeserializeSimplePetMessage() {
             // Arrange

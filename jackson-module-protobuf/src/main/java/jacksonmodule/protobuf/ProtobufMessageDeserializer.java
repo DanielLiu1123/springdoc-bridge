@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
@@ -32,18 +33,16 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
     @Override
     @SuppressWarnings("unchecked")
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-
         var treeNode = p.readValueAsTree();
 
         String json = treeNode.toString();
 
         var builder = defaultInstance.toBuilder();
 
-        options.parser().merge(json, builder);
-
         try {
+            options.parser().merge(json, builder);
             return (T) builder.build();
-        } catch (UninitializedMessageException e) {
+        } catch (InvalidProtocolBufferException | UninitializedMessageException e) {
             return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
         }
     }
