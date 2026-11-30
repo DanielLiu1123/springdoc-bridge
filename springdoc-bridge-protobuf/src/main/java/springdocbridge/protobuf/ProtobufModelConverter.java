@@ -34,7 +34,6 @@ import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import jakarta.annotation.Nullable;
-import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -47,7 +46,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springframework.beans.BeanUtils;
-import org.springframework.util.ReflectionUtils;
 
 /**
  * OpenAPI model converter that provides specialized schema generation for Protocol Buffers (protobuf)
@@ -225,9 +223,10 @@ public class ProtobufModelConverter implements ModelConverter {
         // to disambiguate colliding getters (e.g. repeated item and scalar item_count).
         for (String infix :
                 List.of("_", "_" + fieldDescriptor.getNumber(), "", Integer.toString(fieldDescriptor.getNumber()))) {
-            Method getter = ReflectionUtils.findMethod(javaClass, prefix + infix + suffix);
-            if (getter != null) {
-                return getter.getGenericReturnType();
+            try {
+                return javaClass.getMethod(prefix + infix + suffix).getGenericReturnType();
+            } catch (NoSuchMethodException ignored) {
+                // Try the next generated spelling.
             }
         }
         throw new IllegalStateException("No generated getter for " + fieldDescriptor.getFullName());
