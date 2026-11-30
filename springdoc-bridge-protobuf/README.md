@@ -183,3 +183,9 @@ Both settings default to false and apply to the auto-configured Jackson modules 
 If you supply your own module or printer, configure it to match these settings.
 
 With numeric enums, messages retain unknown enum numbers. Standalone Java enum values cannot retain an unknown number, so numeric mode rejects these inputs.
+
+### Documenting oneof groups
+
+Set `springdoc-bridge.protobuf.oneof-behavior=one-of` to document each group as mutually exclusive.
+Clients may omit the group or send one member. Multiple groups are independent.
+The default `flatten` retains the existing optional properties without additional constraints.
