@@ -111,7 +111,9 @@ public final class ProtobufModule extends SimpleModule {
                     JavaType type,
                     BeanDescription.Supplier beanDescRef,
                     com.fasterxml.jackson.annotation.JsonFormat.Value formatOverrides) {
-                if (type.hasRawClass(NullValue.class)) {
+                if (type.hasRawClass(NullValue.class)
+                        || (options.serializeEnumAsInt()
+                                && ProtocolMessageEnum.class.isAssignableFrom(type.getRawClass()))) {
                     return enumSerializer;
                 }
                 return super.findEnumSerializer(config, type, beanDescRef, formatOverrides);
@@ -130,7 +132,8 @@ public final class ProtobufModule extends SimpleModule {
                     JavaType type, DeserializationConfig config, BeanDescription.Supplier beanDescRef) {
                 Class<?> clz = type.getRawClass();
                 if (ProtocolMessageEnum.class.isAssignableFrom(clz) && type.isEnumType()) {
-                    return enumDeserializers.computeIfAbsent(clz, k -> new ProtobufEnumDeserializer(k));
+                    return enumDeserializers.computeIfAbsent(
+                            clz, k -> new ProtobufEnumDeserializer(k, options.serializeEnumAsInt()));
                 }
                 return super.findEnumDeserializer(type, config, beanDescRef);
             }

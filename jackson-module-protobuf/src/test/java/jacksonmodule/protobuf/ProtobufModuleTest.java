@@ -368,6 +368,19 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+        @Test
+        void numericEnumsPreserveUnknownNumbersInMessages() throws Exception {
+            var opts = ProtobufModule.Options.builder().serializeEnumAsInt(true).build();
+            var mapper =
+                    JsonMapper.builder().addModule(new ProtobufModule(opts)).build();
+            assertThatThrownBy(() -> mapper.readValue("12345", PetType.class))
+                    .isInstanceOf(MismatchedInputException.class);
+            var pet = mapper.readValue("{\"type\":12345}", Pet.class);
+            assertThat(mapper.readTree(mapper.writeValueAsString(pet))
+                            .get("type")
+                            .intValue())
+                    .isEqualTo(12345);
+        }
 
         @Test
         void shouldWriteNullValueAsJsonNull() throws Exception {
