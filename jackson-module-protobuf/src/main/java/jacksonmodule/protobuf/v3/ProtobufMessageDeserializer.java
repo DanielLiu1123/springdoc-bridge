@@ -40,7 +40,7 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
         try {
             options.parser().merge(json, builder);
         } catch (InvalidProtocolBufferException e) {
-            throw new IllegalStateException("Failed to deserialize protobuf message", e);
+            return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
         }
 
         return (T) builder.build();
