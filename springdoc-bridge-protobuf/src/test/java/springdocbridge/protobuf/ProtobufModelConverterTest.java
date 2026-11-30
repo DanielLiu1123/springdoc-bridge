@@ -44,6 +44,7 @@ import types.v1.FieldNamingTestMessage;
 import types.v1.MapTestMessage;
 import types.v1.OneofTestMessage;
 import types.v1.OptionalTestMessage;
+import types.v1.Proto2Presence;
 import types.v1.RepeatedTestMessage;
 
 class ProtobufModelConverterTest {
@@ -188,6 +189,11 @@ class ProtobufModelConverterTest {
 
     @Nested
     class RequiredFieldsTests {
+        @Test
+        void shouldRespectProto2Presence() {
+            assertThat(resolve(Proto2Presence.class).getRequired()).containsExactly("key");
+        }
+
         @Test
         void shouldMarkRequiredFieldsByDefault() {
             var schema = resolve(OptionalTestMessage.class);
