@@ -1,17 +1,26 @@
 package jacksonmodule.protobuf.v3;
 
-import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
+import jacksonmodule.protobuf.internal.ProtoJsonBuffer;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.StringReader;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
+import tools.jackson.core.ObjectWriteContext;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.core.json.ReaderBasedJsonParser;
+import tools.jackson.core.json.UTF8StreamJsonParser;
 import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.cfg.JsonNodeFeature;
 
 /**
  * Protobuf message deserializer, use {@link JsonFormat#parser()} to deserialize protobuf message.
@@ -19,6 +28,8 @@ import tools.jackson.databind.ValueDeserializer;
  * @param <T> protobuf message type
  */
 final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends ValueDeserializer<T> {
+
+    private static final JsonFactory JSON = new JsonFactory();
 
     private final ProtobufModule.Options options;
     private final Message defaultInstance;
@@ -31,19 +42,32 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
     @Override
     @SuppressWarnings("unchecked")
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-        var treeNode = p.readValueAsTree();
-
-        String json = treeNode.toString();
-
+        var json = jsonReader(p, ctxt);
         var builder = defaultInstance.toBuilder();
 
         try {
             options.parser().merge(json, builder);
-        } catch (InvalidProtocolBufferException e) {
+        } catch (IOException e) {
             return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
         }
 
         return (T) builder.build();
+    }
+
+    private static Reader jsonReader(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+        // Keep databind's tree semantics for other formats and explicit tree-read options.
+        if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
+                || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                || !ctxt.isEnabled(JsonNodeFeature.READ_NULL_PROPERTIES)
+                || ctxt.isEnabled(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS)) {
+            return new StringReader(p.readValueAsTree().toString());
+        }
+        var json = new ProtoJsonBuffer();
+        try (var generator = JSON.createGenerator(ObjectWriteContext.empty(), json)) {
+            generator.copyCurrentStructure(p);
+        }
+        return json.reader();
     }
 
     @Override

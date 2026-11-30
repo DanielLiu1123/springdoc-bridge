@@ -43,6 +43,14 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Serialization Tests")
     class MessageSerializationTests {
+        @Test
+        void roundTripsLargeMessagesInsideAnArray() throws Exception {
+            var pet = Pet.newBuilder()
+                    .addAllTags(java.util.Collections.nCopies(4000, "🐕"))
+                    .build();
+            var bytes = jsonMapper.writeValueAsBytes(List.of(pet, pet));
+            assertThat(jsonMapper.readValue(bytes, Pet[].class)).containsExactly(pet, pet);
+        }
 
         @Test
         void shouldConvertMessageToTree() {
