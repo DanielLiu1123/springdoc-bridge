@@ -60,6 +60,14 @@ public class SpringDocBridgeProtobufProperties {
     /** Write protobuf enum numbers in JSON and describe them as integers in OpenAPI. */
     private boolean serializeEnumAsInt;
 
+    /** How real protobuf oneof groups are documented. */
+    private OneofBehavior oneofBehavior = OneofBehavior.FLATTEN;
+
+    public enum OneofBehavior {
+        FLATTEN,
+        ONE_OF
+    }
+
     public enum SchemaNamingStrategy {
         /**
          * Use Springdoc's naming strategy.

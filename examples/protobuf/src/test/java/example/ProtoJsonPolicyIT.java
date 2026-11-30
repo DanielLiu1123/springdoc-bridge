@@ -16,7 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
             "springdoc-bridge.protobuf.preserve-proto-field-names=true",
-            "springdoc-bridge.protobuf.serialize-enum-as-int=true"
+            "springdoc-bridge.protobuf.serialize-enum-as-int=true",
+            "springdoc-bridge.protobuf.oneof-behavior=one-of"
         })
 class ProtoJsonPolicyIT {
     @LocalServerPort
@@ -51,6 +52,14 @@ class ProtoJsonPolicyIT {
                         .at("/properties/enum_field/type")
                         .asString())
                 .isEqualTo("integer");
+        var groups = schemas.required("user.v1.PatchUserRequest").required("allOf");
+        assertThat(groups.size()).isEqualTo(1); // proto3 optional fields have synthetic oneofs
+        var choices = groups.get(0).required("oneOf");
+        assertThat(choices.size()).isEqualTo(3);
+        assertThat(choices.at("/0/required/0").asString()).isEqualTo("contact_email");
+        assertThat(choices.at("/1/required/0").asString()).isEqualTo("contact_phone");
+        assertThat(choices.at("/2/not/anyOf/0")).isEqualTo(choices.get(0));
+        assertThat(choices.at("/2/not/anyOf/1")).isEqualTo(choices.get(1));
         assertThat(schemas.required("wellknown.v1.TestEnum").required("enum").toString())
                 .isEqualTo("[0,1,2,3]");
         assertThat(schemas.required("wellknown.v1.TestEnum").required("type").asString())

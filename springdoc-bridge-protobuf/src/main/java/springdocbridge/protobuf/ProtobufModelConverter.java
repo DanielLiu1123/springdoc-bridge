@@ -166,11 +166,29 @@ public class ProtobufModelConverter implements ModelConverter {
             }
         }
 
-        // Register the enum schema in the context
+        if (properties.getOneofBehavior() == SpringDocBridgeProtobufProperties.OneofBehavior.ONE_OF) {
+            for (var group : descriptor.getRealOneofs()) {
+                schema.addAllOfItem(oneofConstraint(group));
+            }
+        }
+
         context.defineModel(schemaName, schema);
 
         // Return a $ref to the registered schema
         return new Schema<>().$ref(ref);
+    }
+
+    private Schema<?> oneofConstraint(Descriptors.OneofDescriptor group) {
+        var choices = new Schema<>();
+        var anyMember = new Schema<>();
+        for (var field : group.getFields()) {
+            var present = new Schema<>().addRequiredItem(jsonFieldName(field));
+            choices.addOneOfItem(present);
+            anyMember.addAnyOfItem(present);
+        }
+        // Exactly one branch matches when no member has been set.
+        choices.addOneOfItem(new Schema<>().not(anyMember));
+        return choices;
     }
 
     private String jsonFieldName(Descriptors.FieldDescriptor field) {

@@ -142,6 +142,11 @@ message PatchUserRequest {
   optional User.Gender gender = 6;
   optional int32 age = 7;
   optional User.UserStatus status = 8;
+
+  oneof preferred_contact {
+    string contact_email = 9;
+    string contact_phone = 10;
+  }
 }
 
 message PatchUserResponse {
