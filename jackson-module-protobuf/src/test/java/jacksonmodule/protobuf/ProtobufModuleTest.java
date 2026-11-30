@@ -3,6 +3,7 @@ package jacksonmodule.protobuf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.google.protobuf.BoolValue;
 import com.google.protobuf.DoubleValue;
@@ -360,6 +361,15 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Enum Serialization and Deserialization Tests")
     class EnumTests {
+
+        @Test
+        void shouldRequireExactEnumNumbers() {
+            assertThat(readValue("2.0", PetType.class)).isEqualTo(PetType.CAT);
+            for (String input : List.of("2.0000000000000000001", "4294967298")) {
+                assertThatThrownBy(() -> jsonMapper.readValue(input, PetType.class))
+                        .isInstanceOf(MismatchedInputException.class);
+            }
+        }
 
         @Test
         @DisplayName("Should serialize and deserialize protobuf enums")

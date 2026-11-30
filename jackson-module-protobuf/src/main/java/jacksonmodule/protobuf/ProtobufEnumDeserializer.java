@@ -1,10 +1,10 @@
 package jacksonmodule.protobuf;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.node.NumericNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import com.google.protobuf.NullValue;
 import com.google.protobuf.ProtocolMessageEnum;
@@ -33,15 +33,20 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
     @Override
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 
-        var treeNode = p.readValueAsTree();
+        if (p.hasToken(JsonToken.VALUE_NUMBER_INT) || p.hasToken(JsonToken.VALUE_NUMBER_FLOAT)) {
+            if (!p.isNaN()) {
+                try {
+                    return numberToEnum.getOrDefault(p.getDecimalValue().intValueExact(), unrecognizedEnum);
+                } catch (ArithmeticException ignored) {
+                    // Out of range or non-integral.
+                }
+            }
+            return ctxt.reportInputMismatch(clazz, "Expected a 32-bit integer for %s", clazz.getSimpleName());
+        }
 
-        if (treeNode.isValueNode()) {
-            if (treeNode instanceof NumericNode numericNode) {
-                return numberToEnum.getOrDefault(numericNode.intValue(), unrecognizedEnum);
-            }
-            if (treeNode instanceof TextNode textNode) {
-                return nameToEnum.getOrDefault(textNode.textValue(), unrecognizedEnum);
-            }
+        var treeNode = p.readValueAsTree();
+        if (treeNode instanceof TextNode textNode) {
+            return nameToEnum.getOrDefault(textNode.textValue(), unrecognizedEnum);
         }
 
         throw new IllegalArgumentException(
