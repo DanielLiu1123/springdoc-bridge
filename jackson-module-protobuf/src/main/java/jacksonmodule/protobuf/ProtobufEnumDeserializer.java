@@ -23,14 +23,17 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
     public ProtobufEnumDeserializer(Class<T> clazz) {
         this.clazz = clazz;
         T unknown = null;
-        for (T value : clazz.getEnumConstants()) {
-            if (value.name().equals("UNRECOGNIZED")
-                    && value.getDescriptorForType().findValueByName(value.name()) == null) {
+        T[] constants = clazz.getEnumConstants();
+        var descriptor = constants[0].getDescriptorForType();
+        for (T value : constants) {
+            if (value.name().equals("UNRECOGNIZED") && descriptor.findValueByName(value.name()) == null) {
                 unknown = value;
             } else {
                 numberToEnum.put(value.getNumber(), value);
-                nameToEnum.put(value.name(), value);
             }
+        }
+        for (var value : descriptor.getValues()) {
+            nameToEnum.put(value.getName(), numberToEnum.get(value.getNumber()));
         }
         this.unrecognizedEnum = unknown;
     }

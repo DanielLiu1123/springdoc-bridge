@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.google.protobuf.BoolValue;
-import com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type;
 import com.google.protobuf.DoubleValue;
 import com.google.protobuf.Duration;
 import com.google.protobuf.ListValue;
@@ -28,6 +27,7 @@ import pet.v1.PetStatus;
 import pet.v1.PetType;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
+import types.v1.ClosedStatus;
 
 @DisplayName("ProtobufModule Tests (Jackson 3)")
 class ProtobufModuleTest {
@@ -370,9 +370,9 @@ class ProtobufModuleTest {
 
         @Test
         void shouldDeserializeClosedEnums() {
-            assertThat(readValue("\"TYPE_STRING\"", Type.class)).isEqualTo(Type.TYPE_STRING);
-            assertThat(readValue("9", Type.class)).isEqualTo(Type.TYPE_STRING);
-            assertThatThrownBy(() -> jsonMapper.readValue("999", Type.class))
+            assertThat(readValue("\"ENABLED\"", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThat(readValue("1", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThatThrownBy(() -> jsonMapper.readValue("999", ClosedStatus.class))
                     .isInstanceOf(MismatchedInputException.class);
         }
 
