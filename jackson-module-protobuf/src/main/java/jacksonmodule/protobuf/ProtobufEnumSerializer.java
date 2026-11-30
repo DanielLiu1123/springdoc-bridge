@@ -3,6 +3,7 @@ package jacksonmodule.protobuf;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
+import com.google.protobuf.NullValue;
 import com.google.protobuf.ProtocolMessageEnum;
 import java.io.IOException;
 
@@ -16,7 +17,9 @@ final class ProtobufEnumSerializer<T extends Enum<T> & ProtocolMessageEnum> exte
 
     @Override
     public void serialize(T value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-        if (options.serializeEnumAsInt()) {
+        if (NullValue.NULL_VALUE.equals(value)) {
+            gen.writeNull();
+        } else if (options.serializeEnumAsInt()) {
             gen.writeNumber(value.getNumber());
         } else {
             gen.writeString(value.name());

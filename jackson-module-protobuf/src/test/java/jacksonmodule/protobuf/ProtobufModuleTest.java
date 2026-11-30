@@ -370,6 +370,16 @@ class ProtobufModuleTest {
     class EnumTests {
 
         @Test
+        void shouldWriteNullValueAsJsonNull() throws Exception {
+            var options =
+                    ProtobufModule.Options.builder().serializeEnumAsInt(true).build();
+            var numericMapper =
+                    JsonMapper.builder().addModule(new ProtobufModule(options)).build();
+            assertThat(writeValueAsString(NullValue.NULL_VALUE)).isEqualTo("null");
+            assertThat(numericMapper.writeValueAsString(NullValue.NULL_VALUE)).isEqualTo("null");
+        }
+
+        @Test
         void shouldDeserializeClosedEnums() {
             assertThat(readValue("\"ENABLED\"", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
             assertThat(readValue("1", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);

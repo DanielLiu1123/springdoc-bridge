@@ -1,5 +1,6 @@
 package jacksonmodule.protobuf.v3;
 
+import com.google.protobuf.NullValue;
 import com.google.protobuf.ProtocolMessageEnum;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.SerializationContext;
@@ -16,7 +17,9 @@ final class ProtobufEnumSerializer<T extends Enum<T> & ProtocolMessageEnum> exte
     @Override
     public void serialize(T value, tools.jackson.core.JsonGenerator gen, SerializationContext ctxt)
             throws JacksonException {
-        if (options.serializeEnumAsInt()) {
+        if (NullValue.NULL_VALUE.equals(value)) {
+            gen.writeNull();
+        } else if (options.serializeEnumAsInt()) {
             gen.writeNumber(value.getNumber());
         } else {
             gen.writeString(value.name());
