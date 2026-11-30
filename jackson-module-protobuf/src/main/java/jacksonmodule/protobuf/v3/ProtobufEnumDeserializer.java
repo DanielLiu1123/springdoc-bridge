@@ -7,9 +7,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
-import tools.jackson.databind.node.NumericNode;
 import tools.jackson.databind.node.StringNode;
 
 final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> extends ValueDeserializer<T> {
@@ -39,15 +39,20 @@ final class ProtobufEnumDeserializer<T extends Enum<T> & ProtocolMessageEnum> ex
 
     @Override
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-        var treeNode = p.readValueAsTree();
+        if (p.hasToken(JsonToken.VALUE_NUMBER_INT) || p.hasToken(JsonToken.VALUE_NUMBER_FLOAT)) {
+            if (!p.isNaN()) {
+                try {
+                    return resolve(numberToEnum.get(p.getDecimalValue().intValueExact()), ctxt);
+                } catch (ArithmeticException ignored) {
+                    // Out of range or non-integral.
+                }
+            }
+            return ctxt.reportInputMismatch(clazz, "Expected a 32-bit integer for %s", clazz.getSimpleName());
+        }
 
-        if (treeNode.isValueNode()) {
-            if (treeNode instanceof NumericNode numericNode) {
-                return resolve(numberToEnum.get(numericNode.intValue()), ctxt);
-            }
-            if (treeNode instanceof StringNode stringNode) {
-                return resolve(nameToEnum.get(stringNode.asString()), ctxt);
-            }
+        var treeNode = p.readValueAsTree();
+        if (treeNode instanceof StringNode stringNode) {
+            return resolve(nameToEnum.get(stringNode.asString()), ctxt);
         }
 
         throw new IllegalArgumentException(

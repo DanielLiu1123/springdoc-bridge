@@ -372,6 +372,8 @@ class ProtobufModuleTest {
         void shouldDeserializeClosedEnums() {
             assertThat(readValue("\"ENABLED\"", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
             assertThat(readValue("1", ClosedStatus.class)).isEqualTo(ClosedStatus.ACTIVE);
+            assertThatThrownBy(() -> jsonMapper.readValue("1.00000000000000000001", ClosedStatus.class))
+                    .isInstanceOf(MismatchedInputException.class);
             assertThatThrownBy(() -> jsonMapper.readValue("999", ClosedStatus.class))
                     .isInstanceOf(MismatchedInputException.class);
         }
