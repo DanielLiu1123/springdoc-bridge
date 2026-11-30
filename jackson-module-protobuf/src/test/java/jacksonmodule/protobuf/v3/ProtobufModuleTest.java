@@ -25,6 +25,7 @@ import pet.v1.Owner;
 import pet.v1.Pet;
 import pet.v1.PetStatus;
 import pet.v1.PetType;
+import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("ProtobufModule Tests (Jackson 3)")
@@ -142,6 +143,12 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Deserialization Tests")
     class MessageDeserializationTests {
+
+        @Test
+        void invalidTimestampIsAnInputError() {
+            assertThatThrownBy(() -> jsonMapper.readValue("\"not a timestamp\"", Timestamp.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
 
         @Test
         @DisplayName("Should deserialize simple Pet message from JSON")
