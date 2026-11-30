@@ -172,3 +172,5 @@ TypeRegistry protobufTypes() {
     return TypeRegistry.newBuilder().add(User.getDescriptor()).build();
 }
 ```
+
+When several registries exist, mark the one used by the bridge with `@Primary`.

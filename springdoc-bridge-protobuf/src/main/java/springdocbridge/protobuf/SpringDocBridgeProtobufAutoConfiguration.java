@@ -75,7 +75,7 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule(
                 ObjectProvider<TypeRegistry> registryProvider) {
-            var registry = registryProvider.getIfAvailable(TypeRegistry::getEmptyTypeRegistry);
+            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
             var defaults = jacksonmodule.protobuf.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.ProtobufModule(defaults.toBuilder()
                     .parser(defaults.parser().usingTypeRegistry(registry))
@@ -95,7 +95,7 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule(
                 ObjectProvider<TypeRegistry> registryProvider) {
-            var registry = registryProvider.getIfAvailable(TypeRegistry::getEmptyTypeRegistry);
+            var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
             var defaults = jacksonmodule.protobuf.v3.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.v3.ProtobufModule(defaults.toBuilder()
                     .parser(defaults.parser().usingTypeRegistry(registry))
