@@ -54,6 +54,7 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                 || !ctxt.isEnabled(JsonNodeFeature.READ_NULL_PROPERTIES)) {
             return new StringReader(p.readValueAsTree().toString());

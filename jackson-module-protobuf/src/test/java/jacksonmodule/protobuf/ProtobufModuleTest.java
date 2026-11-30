@@ -3,6 +3,8 @@ package jacksonmodule.protobuf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.core.exc.InputCoercionException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.google.protobuf.BoolValue;
@@ -13,6 +15,7 @@ import com.google.protobuf.NullValue;
 import com.google.protobuf.StringValue;
 import com.google.protobuf.Struct;
 import com.google.protobuf.Timestamp;
+import com.google.protobuf.UInt64Value;
 import com.google.protobuf.Value;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -159,6 +162,15 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Deserialization Tests")
     class MessageDeserializationTests {
+        @Test
+        void preservesLongCoercionForOversizedIntegerTokens() {
+            var mapper = JsonMapper.builder()
+                    .addModule(new ProtobufModule())
+                    .enable(DeserializationFeature.USE_LONG_FOR_INTS)
+                    .build();
+            assertThatThrownBy(() -> mapper.readValue("18446744073709551615", UInt64Value.class))
+                    .isInstanceOf(InputCoercionException.class);
+        }
 
         @Test
         @DisplayName("Should deserialize simple Pet message from JSON")

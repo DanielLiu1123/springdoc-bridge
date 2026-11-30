@@ -12,6 +12,7 @@ import com.google.protobuf.NullValue;
 import com.google.protobuf.StringValue;
 import com.google.protobuf.Struct;
 import com.google.protobuf.Timestamp;
+import com.google.protobuf.UInt64Value;
 import com.google.protobuf.Value;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -26,6 +27,8 @@ import pet.v1.Owner;
 import pet.v1.Pet;
 import pet.v1.PetStatus;
 import pet.v1.PetType;
+import tools.jackson.core.exc.InputCoercionException;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
 import types.v1.ClosedStatus;
@@ -159,6 +162,15 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Deserialization Tests")
     class MessageDeserializationTests {
+        @Test
+        void preservesLongCoercionForOversizedIntegerTokens() {
+            var mapper = JsonMapper.builder()
+                    .addModule(new ProtobufModule())
+                    .enable(DeserializationFeature.USE_LONG_FOR_INTS)
+                    .build();
+            assertThatThrownBy(() -> mapper.readValue("18446744073709551615", UInt64Value.class))
+                    .isInstanceOf(InputCoercionException.class);
+        }
 
         @Test
         void invalidTimestampIsAnInputError() {
