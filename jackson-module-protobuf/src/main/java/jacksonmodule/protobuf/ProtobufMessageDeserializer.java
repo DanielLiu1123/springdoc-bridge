@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
+import com.google.protobuf.UninitializedMessageException;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
 import java.io.IOException;
@@ -40,7 +41,11 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
 
         options.parser().merge(json, builder);
 
-        return (T) builder.build();
+        try {
+            return (T) builder.build();
+        } catch (UninitializedMessageException e) {
+            return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
+        }
     }
 
     @Override
