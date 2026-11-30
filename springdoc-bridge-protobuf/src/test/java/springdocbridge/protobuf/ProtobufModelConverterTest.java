@@ -37,6 +37,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.ResolvableType;
 import springdocbridge.protobuf.SpringDocBridgeProtobufProperties.SchemaNamingStrategy;
 import tools.jackson.databind.json.JsonMapper;
+import types.v1.AccessorCollision;
 import types.v1.DeprecatedTestMessage;
 import types.v1.EnumTestMessage;
 import types.v1.FieldNamingTestMessage;
@@ -209,6 +210,14 @@ class ProtobufModelConverterTest {
 
     @Nested
     class FieldNamingTests {
+
+        @Test
+        void resolvesDisambiguatedProtocAccessors() {
+            var fields = resolve(AccessorCollision.class).getProperties();
+            assertThat(fields.get("item").getTypes()).containsExactly("array");
+            assertThat(fields.get("itemCount").getTypes()).containsExactly("boolean");
+            assertThat(fields.get("serializedSize").getTypes()).containsExactly("string");
+        }
 
         // https://github.com/DanielLiu1123/springdoc-bridge/issues/21
         @Test
