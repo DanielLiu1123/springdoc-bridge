@@ -46,6 +46,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springframework.beans.BeanUtils;
+import org.springframework.core.ResolvableType;
 
 /**
  * OpenAPI model converter that provides specialized schema generation for Protocol Buffers (protobuf)
@@ -144,7 +145,7 @@ public class ProtobufModelConverter implements ModelConverter {
         }
 
         for (var field : descriptor.getFields()) {
-            var fieldType = getGetterReturnType(cls, field);
+            var fieldType = getJsonFieldType(cls, field);
             var fieldName = underlineToCamel(field.getName());
 
             var fieldSchema = context.resolve(
@@ -214,9 +215,22 @@ public class ProtobufModelConverter implements ModelConverter {
     }
 
     /**
-     * Find the getter method for the given field descriptor.
+     * Resolve the type that JsonFormat writes for a protobuf field.
      */
-    private static Type getGetterReturnType(Class<?> javaClass, Descriptors.FieldDescriptor fieldDescriptor) {
+    private static Type getJsonFieldType(Class<?> javaClass, Descriptors.FieldDescriptor fieldDescriptor) {
+        if (fieldDescriptor.isMapField()
+                && fieldDescriptor.getMessageType().findFieldByNumber(2).getJavaType()
+                        == Descriptors.FieldDescriptor.JavaType.LONG) {
+            return ResolvableType.forClassWithGenerics(Map.class, String.class, String.class)
+                    .getType();
+        }
+        if (fieldDescriptor.getJavaType() == Descriptors.FieldDescriptor.JavaType.LONG) {
+            return fieldDescriptor.isRepeated()
+                    ? ResolvableType.forClassWithGenerics(List.class, String.class)
+                            .getType()
+                    : String.class;
+        }
+
         String prefix = "get" + fieldNameToGetterInfix(fieldDescriptor.getName());
         String suffix = fieldDescriptor.isMapField() ? "Map" : fieldDescriptor.isRepeated() ? "List" : "";
         // protoc escapes reserved accessor names with '_' and appends the field number
@@ -292,8 +306,8 @@ public class ProtobufModelConverter implements ModelConverter {
         result.put(BoolValue.class, new BooleanSchema());
         result.put(Int32Value.class, new IntegerSchema().format("int32"));
         result.put(UInt32Value.class, new IntegerSchema().format("int32").minimum(BigDecimal.ZERO));
-        result.put(Int64Value.class, new IntegerSchema().format("int64"));
-        result.put(UInt64Value.class, new IntegerSchema().format("int64").minimum(BigDecimal.ZERO));
+        result.put(Int64Value.class, new StringSchema());
+        result.put(UInt64Value.class, new StringSchema());
         result.put(FloatValue.class, new NumberSchema().format("float"));
         result.put(DoubleValue.class, new NumberSchema().format("double"));
         result.put(StringValue.class, new StringSchema());

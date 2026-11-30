@@ -240,8 +240,8 @@ class ProtobufAppIT {
 
             // Verify wrapper types
             JsonNode int64Wrapper = properties.get("int64Wrapper");
-            assertThat(int64Wrapper.get("type").asString()).isEqualTo("integer");
-            assertThat(int64Wrapper.get("format").asString()).isEqualTo("int64");
+            assertThat(int64Wrapper.get("type").asString()).isEqualTo("string");
+            assertThat(properties.at("/uint64Wrapper/type").asString()).isEqualTo("string");
 
             JsonNode int32Wrapper = properties.get("int32Wrapper");
             assertThat(int32Wrapper.get("type").asString()).isEqualTo("integer");
@@ -272,7 +272,10 @@ class ProtobufAppIT {
 
             // Verify 64-bit integers are mapped to strings
             JsonNode int64Field = properties.get("int64Field");
-            assertThat(int64Field.get("type").asString()).isIn("integer", "string");
+            assertThat(int64Field.get("type").asString()).isEqualTo("string");
+            assertThat(properties.at("/repeatedInt64/items/type").asString()).isEqualTo("string");
+            assertThat(properties.at("/mapUint64/additionalProperties/type").asString())
+                    .isEqualTo("string");
 
             // Verify 32-bit integers
             JsonNode int32Field = properties.get("int32Field");
