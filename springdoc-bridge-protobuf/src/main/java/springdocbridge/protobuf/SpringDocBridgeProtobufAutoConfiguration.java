@@ -74,12 +74,13 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.ProtobufModule jacksonProtobufModule(
-                ObjectProvider<TypeRegistry> registryProvider) {
+                ObjectProvider<TypeRegistry> registryProvider, SpringDocBridgeProtobufProperties properties) {
             var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
             var defaults = jacksonmodule.protobuf.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.ProtobufModule(defaults.toBuilder()
                     .parser(defaults.parser().usingTypeRegistry(registry))
-                    .printer(defaults.printer().usingTypeRegistry(registry))
+                    .serializeEnumAsInt(properties.isSerializeEnumAsInt())
+                    .printer(configurePrinter(defaults.printer().usingTypeRegistry(registry), properties))
                     .build());
         }
     }
@@ -94,14 +95,23 @@ public class SpringDocBridgeProtobufAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         public jacksonmodule.protobuf.v3.ProtobufModule jackson3ProtobufModule(
-                ObjectProvider<TypeRegistry> registryProvider) {
+                ObjectProvider<TypeRegistry> registryProvider, SpringDocBridgeProtobufProperties properties) {
             var registry = registryProvider.getIfUnique(TypeRegistry::getEmptyTypeRegistry);
             var defaults = jacksonmodule.protobuf.v3.ProtobufModule.Options.DEFAULT;
             return new jacksonmodule.protobuf.v3.ProtobufModule(defaults.toBuilder()
                     .parser(defaults.parser().usingTypeRegistry(registry))
-                    .printer(defaults.printer().usingTypeRegistry(registry))
+                    .serializeEnumAsInt(properties.isSerializeEnumAsInt())
+                    .printer(configurePrinter(defaults.printer().usingTypeRegistry(registry), properties))
                     .build());
         }
+    }
+
+    private static JsonFormat.Printer configurePrinter(
+            JsonFormat.Printer printer, SpringDocBridgeProtobufProperties properties) {
+        if (properties.isPreserveProtoFieldNames()) {
+            printer = printer.preservingProtoFieldNames();
+        }
+        return properties.isSerializeEnumAsInt() ? printer.printingEnumsAsInts() : printer;
     }
 
     /**
@@ -116,6 +126,7 @@ public class SpringDocBridgeProtobufAutoConfiguration {
                 objectMapperProvider,
                 new ProtobufNameResolver(
                         springDocBridgeProtobufProperties.getSchemaNamingStrategy(),
-                        springDocConfigProperties.isUseFqn()));
+                        springDocConfigProperties.isUseFqn()),
+                springDocBridgeProtobufProperties);
     }
 }

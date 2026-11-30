@@ -91,14 +91,19 @@ public class ProtobufModelConverter implements ModelConverter {
     private final Function<Type, Class<?>> resolveRawClass;
     private final ProtobufNameResolver protobufNameResolver;
 
+    private final SpringDocBridgeProtobufProperties properties;
+
     public ProtobufModelConverter(
             ObjectMapperProvider springDocObjectMapper, ProtobufNameResolver protobufNameResolver) {
-        this(SpringDocTypeResolver.forProvider(springDocObjectMapper), protobufNameResolver);
+        this(springDocObjectMapper, protobufNameResolver, new SpringDocBridgeProtobufProperties());
     }
 
-    private ProtobufModelConverter(
-            Function<Type, Class<?>> resolveRawClass, ProtobufNameResolver protobufNameResolver) {
-        this.resolveRawClass = resolveRawClass;
+    ProtobufModelConverter(
+            ObjectMapperProvider springDocObjectMapper,
+            ProtobufNameResolver protobufNameResolver,
+            SpringDocBridgeProtobufProperties properties) {
+        this.resolveRawClass = SpringDocTypeResolver.forProvider(springDocObjectMapper);
+        this.properties = properties;
         this.protobufNameResolver = protobufNameResolver;
     }
 
@@ -146,7 +151,7 @@ public class ProtobufModelConverter implements ModelConverter {
 
         for (var field : descriptor.getFields()) {
             var fieldType = getJsonFieldType(cls, field);
-            var fieldName = field.getJsonName();
+            var fieldName = jsonFieldName(field);
 
             var fieldSchema = context.resolve(
                     new AnnotatedType(fieldType).schemaProperty(true).resolveAsRef(true));
@@ -166,6 +171,10 @@ public class ProtobufModelConverter implements ModelConverter {
 
         // Return a $ref to the registered schema
         return new Schema<>().$ref(ref);
+    }
+
+    private String jsonFieldName(Descriptors.FieldDescriptor field) {
+        return properties.isPreserveProtoFieldNames() ? field.getName() : field.getJsonName();
     }
 
     private static boolean isOptional(Descriptors.FieldDescriptor field) {
@@ -345,20 +354,28 @@ public class ProtobufModelConverter implements ModelConverter {
             return new Schema<>().$ref(ref);
         }
 
-        // Create the enum schema
-        StringSchema enumSchema = new StringSchema();
+        Schema<?> enumSchema;
+        if (properties.isSerializeEnumAsInt()) {
+            var numbers = new IntegerSchema().format("int32");
+            // Open enums can carry numeric values outside the descriptor.
+            if (enumDescriptor.isClosed()) {
+                enumDescriptor.getValues().stream()
+                        .map(Descriptors.EnumValueDescriptor::getNumber)
+                        .distinct()
+                        .forEach(numbers::addEnumItemObject);
+            }
+            enumSchema = numbers;
+        } else {
+            var strings = new StringSchema();
+            Arrays.stream(protobufEnumClass.getEnumConstants())
+                    .map(Object::toString)
+                    .filter(s -> !Objects.equals(s, "UNRECOGNIZED"))
+                    .forEach(strings::addEnumItemObject);
+            enumSchema = strings;
+        }
 
         if (enumDescriptor.getOptions().getDeprecated()) {
             enumSchema.setDeprecated(true);
-        }
-
-        Object[] enumConstants = protobufEnumClass.getEnumConstants();
-        if (enumConstants != null) {
-            List<String> enumValues = Arrays.stream(enumConstants)
-                    .map(Object::toString)
-                    .filter(s -> !Objects.equals(s, "UNRECOGNIZED"))
-                    .toList();
-            enumSchema.setEnum(enumValues);
         }
 
         // Register the enum schema in the context

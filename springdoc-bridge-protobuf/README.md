@@ -174,3 +174,10 @@ TypeRegistry protobufTypes() {
 ```
 
 When several registries exist, mark the one used by the bridge with `@Primary`.
+
+### ProtoJSON naming and enum values
+
+Set `springdoc-bridge.protobuf.preserve-proto-field-names=true` to use the original proto field names.
+Set `springdoc-bridge.protobuf.serialize-enum-as-int=true` to emit numeric enum values.
+Both settings default to false and apply to the auto-configured Jackson modules and OpenAPI schemas.
+If you supply your own module or printer, configure it to match these settings.

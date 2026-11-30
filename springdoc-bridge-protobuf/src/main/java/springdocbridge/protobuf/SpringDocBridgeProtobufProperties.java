@@ -54,6 +54,12 @@ public class SpringDocBridgeProtobufProperties {
      */
     private SchemaNamingStrategy schemaNamingStrategy = SchemaNamingStrategy.SPRINGDOC;
 
+    /** Use the original proto field names in JSON and OpenAPI. */
+    private boolean preserveProtoFieldNames;
+
+    /** Write protobuf enum numbers in JSON and describe them as integers in OpenAPI. */
+    private boolean serializeEnumAsInt;
+
     public enum SchemaNamingStrategy {
         /**
          * Use Springdoc's naming strategy.
