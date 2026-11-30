@@ -17,8 +17,10 @@ import tools.jackson.core.json.ReaderBasedJsonParser;
 import tools.jackson.core.json.UTF8StreamJsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.cfg.JsonNodeFeature;
+import tools.jackson.databind.deser.jackson.JsonNodeDeserializer;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
@@ -57,6 +59,9 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
                 || ctxt.getNodeFactory() != JsonNodeFactory.instance
+                || !ctxt.findRootValueDeserializer(ctxt.constructType(JsonNode.class))
+                        .getClass()
+                        .equals(JsonNodeDeserializer.class)
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
