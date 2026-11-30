@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.google.protobuf.BoolValue;
+import com.google.protobuf.DescriptorProtos.UninterpretedOption.NamePart;
 import com.google.protobuf.DoubleValue;
 import com.google.protobuf.Duration;
 import com.google.protobuf.ListValue;
@@ -151,6 +152,19 @@ class ProtobufModuleTest {
     @Nested
     @DisplayName("Message Deserialization Tests")
     class MessageDeserializationTests {
+
+        @Test
+        void shouldReportMissingRequiredFieldAsInputMismatch() {
+            assertThatThrownBy(() -> jsonMapper.readValue("{\"isExtension\":false}", NamePart.class))
+                    .isInstanceOf(MismatchedInputException.class)
+                    .hasMessageContaining("name_part");
+        }
+
+        @Test
+        void invalidTimestampIsAnInputError() {
+            assertThatThrownBy(() -> jsonMapper.readValue("\"not a timestamp\"", Timestamp.class))
+                    .isInstanceOf(MismatchedInputException.class);
+        }
 
         @Test
         @DisplayName("Should deserialize simple Pet message from JSON")

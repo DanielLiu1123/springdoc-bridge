@@ -4,6 +4,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
+import com.google.protobuf.UninitializedMessageException;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
 import java.lang.reflect.InvocationTargetException;
@@ -39,11 +40,10 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
 
         try {
             options.parser().merge(json, builder);
-        } catch (InvalidProtocolBufferException e) {
+            return (T) builder.build();
+        } catch (InvalidProtocolBufferException | UninitializedMessageException e) {
             return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
         }
-
-        return (T) builder.build();
     }
 
     @Override
