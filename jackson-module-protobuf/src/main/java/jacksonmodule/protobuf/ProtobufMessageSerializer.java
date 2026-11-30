@@ -2,6 +2,7 @@ package jacksonmodule.protobuf;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.core.json.JsonGeneratorImpl;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
@@ -16,7 +17,14 @@ import java.io.IOException;
  */
 final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends JsonSerializer<T> {
 
-    private static final JsonFactory JSON = new JsonFactory();
+    // Only parses output already produced in memory by JsonFormat.Printer.
+    private static final JsonFactory JSON = JsonFactory.builder()
+            .streamReadConstraints(StreamReadConstraints.builder()
+                    .maxStringLength(Integer.MAX_VALUE)
+                    .maxNameLength(Integer.MAX_VALUE)
+                    .maxNestingDepth(Integer.MAX_VALUE)
+                    .build())
+            .build();
 
     private final ProtobufModule.Options options;
 

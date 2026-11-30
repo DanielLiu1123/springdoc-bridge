@@ -6,6 +6,7 @@ import com.google.protobuf.util.JsonFormat;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.ObjectReadContext;
+import tools.jackson.core.StreamReadConstraints;
 import tools.jackson.core.json.JsonFactory;
 import tools.jackson.core.json.JsonGeneratorBase;
 import tools.jackson.databind.SerializationContext;
@@ -18,7 +19,14 @@ import tools.jackson.databind.ValueSerializer;
  */
 final class ProtobufMessageSerializer<T extends MessageOrBuilder> extends ValueSerializer<T> {
 
-    private static final JsonFactory JSON = new JsonFactory();
+    // Only parses output already produced in memory by JsonFormat.Printer.
+    private static final JsonFactory JSON = JsonFactory.builder()
+            .streamReadConstraints(StreamReadConstraints.builder()
+                    .maxStringLength(Integer.MAX_VALUE)
+                    .maxNameLength(Integer.MAX_VALUE)
+                    .maxNestingDepth(Integer.MAX_VALUE)
+                    .build())
+            .build();
 
     private final ProtobufModule.Options options;
 
