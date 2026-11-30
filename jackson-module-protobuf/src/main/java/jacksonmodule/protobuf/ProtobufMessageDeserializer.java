@@ -14,10 +14,8 @@ import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
-import jacksonmodule.protobuf.internal.ProtoJsonBuffer;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.StringReader;
+import java.io.StringWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -42,7 +40,7 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
     @SuppressWarnings("unchecked")
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 
-        var json = jsonReader(p, ctxt);
+        var json = readJson(p, ctxt);
         var builder = defaultInstance.toBuilder();
 
         options.parser().merge(json, builder);
@@ -50,20 +48,20 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Json
         return (T) builder.build();
     }
 
-    private static Reader jsonReader(JsonParser p, DeserializationContext ctxt) throws IOException {
+    private static String readJson(JsonParser p, DeserializationContext ctxt) throws IOException {
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 || ctxt.isEnabled(DeserializationFeature.USE_LONG_FOR_INTS)
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                 || !ctxt.isEnabled(JsonNodeFeature.READ_NULL_PROPERTIES)) {
-            return new StringReader(p.readValueAsTree().toString());
+            return p.readValueAsTree().toString();
         }
-        var json = new ProtoJsonBuffer();
+        var json = new StringWriter();
         try (var generator = JSON.createGenerator(json)) {
             generator.copyCurrentStructure(p);
         }
-        return json.reader();
+        return json.toString();
     }
 
     @Override

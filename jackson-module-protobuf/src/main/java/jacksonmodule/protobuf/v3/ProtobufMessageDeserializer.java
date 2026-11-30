@@ -1,14 +1,12 @@
 package jacksonmodule.protobuf.v3;
 
+import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import com.google.protobuf.MessageOrBuilder;
 import com.google.protobuf.NullValue;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
-import jacksonmodule.protobuf.internal.ProtoJsonBuffer;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.StringReader;
+import java.io.StringWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import tools.jackson.core.JacksonException;
@@ -42,19 +40,19 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
     @Override
     @SuppressWarnings("unchecked")
     public T deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-        var json = jsonReader(p, ctxt);
+        var json = readJson(p, ctxt);
         var builder = defaultInstance.toBuilder();
 
         try {
             options.parser().merge(json, builder);
-        } catch (IOException e) {
+        } catch (InvalidProtocolBufferException e) {
             return ctxt.reportInputMismatch(defaultInstance.getClass(), "%s", e.getMessage());
         }
 
         return (T) builder.build();
     }
 
-    private static Reader jsonReader(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+    private static String readJson(JsonParser p, DeserializationContext ctxt) throws JacksonException {
         // Keep databind's tree semantics for other formats and explicit tree-read options.
         if (!(p instanceof UTF8StreamJsonParser || p instanceof ReaderBasedJsonParser)
                 || ctxt.isEnabled(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
@@ -62,13 +60,13 @@ final class ProtobufMessageDeserializer<T extends MessageOrBuilder> extends Valu
                 || ctxt.isEnabled(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                 || !ctxt.isEnabled(JsonNodeFeature.READ_NULL_PROPERTIES)
                 || ctxt.isEnabled(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS)) {
-            return new StringReader(p.readValueAsTree().toString());
+            return p.readValueAsTree().toString();
         }
-        var json = new ProtoJsonBuffer();
+        var json = new StringWriter();
         try (var generator = JSON.createGenerator(ObjectWriteContext.empty(), json)) {
             generator.copyCurrentStructure(p);
         }
-        return json.reader();
+        return json.toString();
     }
 
     @Override
